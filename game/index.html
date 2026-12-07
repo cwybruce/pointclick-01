@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Clockmaker's Last Customer</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#17100c;font-family:Georgia,'Times New Roman',serif;color:#f3e5c8;overflow:hidden}
+  #wrap{width:1280px;height:720px;margin:0 auto;position:relative;background:#241610;box-shadow:0 0 60px #000}
+  @media(max-width:1280px){#wrap{transform-origin:top left}}
+  #scene{position:relative;width:1280px;height:522px;overflow:hidden}
+  #scene svg.art{position:absolute;inset:0;width:1280px;height:522px;display:block}
+  .hotspot{position:absolute;background:transparent;border:2px solid transparent;border-radius:14px;cursor:pointer;padding:0;font-family:inherit}
+  .hotspot .tag{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;white-space:nowrap;background:rgba(38,22,10,.88);color:#ffd98a;border:1px solid #c9973f;border-radius:999px;padding:3px 11px;font-size:14px;letter-spacing:.04em;opacity:.92;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .hotspot::after{content:"";position:absolute;top:8px;right:8px;width:11px;height:11px;border-radius:50%;background:#ffd98a;box-shadow:0 0 0 3px rgba(255,217,138,.25),0 0 14px #ffbf4d;animation:pulse 2.2s infinite}
+  .hotspot:hover,.hotspot:focus-visible{border-color:rgba(255,217,138,.95);background:rgba(255,190,80,.10);outline:none}
+  .hotspot:hover .tag,.hotspot:focus-visible .tag{opacity:1;background:#5a3410;color:#ffe9b0}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+  #title{position:absolute;top:10px;background:rgba(36,20,10,.82);border:1px solid rgba(201,151,63,.55);border-radius:14px;padding:7px 26px 9px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 10px #000;z-index:5}
+  #title h1{margin:0;font-size:31px;letter-spacing:.06em;color:#ffe3a1;font-weight:600}
+  #title p{margin:2px 0 0;font-size:14px;font-style:italic;color:#e8cf9e}
+  #ending{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at center,rgba(255,190,80,.14),rgba(20,10,4,.45));z-index:6;pointer-events:none}
+  #ending.show{display:flex}
+  #ending .card{background:rgba(43,25,11,.92);border:2px solid #d9a441;border-radius:18px;padding:22px 54px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  #ending h2{margin:0;font-size:42px;color:#ffe3a1;letter-spacing:.14em}
+  #ending p{margin:8px 0 0;font-style:italic;color:#f0d9a8;font-size:17px}
+  #dialogue{height:104px;display:flex;gap:16px;align-items:center;padding:12px 26px;background:linear-gradient(#3a2413,#2a180c);border-top:3px solid #c9973f}
+  #portrait{flex:0 0 74px;height:74px;border-radius:50%;border:3px solid #d9a441;background:radial-gradient(circle at 35% 30%,#f2c894,#b97e46);display:flex;align-items:center;justify-content:center;font-size:30px;color:#3a2110;font-weight:bold;box-shadow:inset 0 -8px 16px rgba(0,0,0,.35)}
+  #dtext{flex:1}
+  #speaker{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#ffcf7d;margin-bottom:4px}
+  #line{font-size:23px;line-height:1.3;color:#fff3d6}
+  #dhint{flex:0 0 190px;text-align:right;font-size:13.5px;color:#cdb083;font-style:italic;line-height:1.5}
+  #inventory{height:94px;display:flex;align-items:center;gap:14px;padding:10px 26px;background:linear-gradient(#241407,#180d04);border-top:1px solid #6b4a1f}
+  #invlabel{font-size:11px;margin-left:2px;letter-spacing:.24em;color:#c9973f;writing-mode:vertical-rl;transform:rotate(180deg)}
+  .slot{width:76px;height:72px;border:2px solid #7a5a28;border-radius:12px;background:radial-gradient(circle at 50% 35%,#4a3016,#2c1a0a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;color:#ffe3a1;font-family:inherit;padding:2px}
+  .slot svg{width:38px;height:38px}
+  .slot span{font-size:11.5px;letter-spacing:.03em}
+  .slot.empty{opacity:.38;cursor:default}
+  .slot.selected{border-color:#ffd98a;box-shadow:0 0 0 2px rgba(255,217,138,.4),0 0 18px rgba(255,190,80,.45)}
+  #objective{flex:1;padding-left:10px}
+  #objective b{display:block;font-size:13px;letter-spacing:.22em;color:#c9973f;font-weight:normal;margin-bottom:4px}
+  #objective div{font-size:18px;color:#f3e5c8;font-style:italic}
+  .btn{background:#5a3410;color:#ffe3a1;border:1px solid #c9973f;border-radius:999px;padding:9px 20px;font-family:inherit;font-size:15px;cursor:pointer}
+  .btn:hover{background:#7a4718}
+  .pendulum{transform-origin:165px 300px}
+  .fixed .pendulum{animation:swing 1.6s ease-in-out infinite}
+  @keyframes swing{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}}
+  .bird{transition:transform .45s cubic-bezier(.2,1.6,.4,1)}
+  .birdout .bird{transform:translateY(26px)}
+  .drawerfront{transition:transform .5s ease}
+  .draweropen .drawerfront{transform:translateY(16px)}
+  .lampglow{animation:flicker 3.4s infinite}
+  @keyframes flicker{0%,100%{opacity:.85}48%{opacity:.95}52%{opacity:.78}56%{opacity:.92}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="scene">
+    <svg class="art" id="art" viewBox="0 0 1280 522" aria-label="A clockmaker's shop at dusk" role="img">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d3a2a"/><stop offset=".62" stop-color="#5d4430"/><stop offset="1" stop-color="#3c281a"/></linearGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e4a2c"/><stop offset="1" stop-color="#3f2812"/></linearGradient>
+        <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7e4a7d"/><stop offset=".55" stop-color="#d97757"/><stop offset="1" stop-color="#f6b352"/></linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4c24"/><stop offset=".5" stop-color="#96622f"/><stop offset="1" stop-color="#6b401e"/></linearGradient>
+        <linearGradient id="woodD" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#54331a"/><stop offset=".5" stop-color="#6e4525"/><stop offset="1" stop-color="#4a2c14"/></linearGradient>
+        <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd98a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="face" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#e6cf9c"/></radialGradient>
+      </defs>
+      <rect width="1280" height="430" fill="url(#wall)"/>
+      <rect y="430" width="1280" height="92" fill="url(#floor)"/>
+      <g stroke="#2e1c0d" stroke-width="2" opacity=".55"><path d="M0 452H1280M0 478H1280M0 505H1280"/><path d="M180 430L90 522M430 430L390 522M700 430L700 522M960 430L1010 522M1180 430L1260 522"/></g>
+      <rect y="392" width="1280" height="40" fill="#412a18"/><rect y="392" width="1280" height="5" fill="#7a5a28"/>
+      <ellipse cx="660" cy="492" rx="330" ry="27" fill="#7d2e35"/><ellipse cx="660" cy="492" rx="292" ry="20" fill="none" stroke="#d9a441" stroke-width="3" stroke-dasharray="10 7"/>
+      <!-- window -->
+      <g>
+        <path d="M292 330V150a78 78 0 0 1 156 0v180Z" fill="url(#dusk)" stroke="#3a2413" stroke-width="10"/>
+        <circle cx="372" cy="262" r="34" fill="#ffe3a1"/><path d="M292 300q40-34 78-8t78-14v52H292Z" fill="#4a2c44"/>
+        <path d="M370 76v254M292 205h156" stroke="#3a2413" stroke-width="7"/>
+        <path d="M282 96q26 110 4 238h34q-14-120-2-238Z" fill="#7d2e35"/><path d="M458 96q-26 110-4 238h-34q14-120 2-238Z" fill="#7d2e35"/>
+        <rect x="278" y="330" width="184" height="13" rx="4" fill="#54331a"/>
+        <g fill="#2e4a2e"><circle cx="316" cy="318" r="15"/><circle cx="338" cy="310" r="12"/><rect x="306" y="322" width="34" height="16" fill="#9c4a2e"/></g>
+      </g>
+      <!-- shelves of clocks -->
+      <g>
+        <rect x="492" y="196" width="330" height="11" fill="#54331a"/><rect x="492" y="118" width="330" height="11" fill="#54331a"/>
+        <g id="shelfclocks"></g>
+      </g>
+      <!-- grandfather clock -->
+      <g>
+        <rect x="92" y="52" width="146" height="420" rx="12" fill="url(#woodD)" stroke="#2e1c0d" stroke-width="4"/>
+        <path d="M84 66q81-58 162 0l-8 26H92Z" fill="#6e4525" stroke="#2e1c0d" stroke-width="3"/>
+        <circle cx="165" cy="150" r="56" fill="url(#face)" stroke="#c9973f" stroke-width="7"/>
+        <g id="ticks"></g>
+        <path d="M165 150 L165 112 M165 150 L196 162" stroke="#3a2413" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="165" cy="150" r="7" fill="#8a5a20"/>
+        <rect x="118" y="226" width="94" height="196" rx="8" fill="#2c1a0d" stroke="#c9973f" stroke-width="3"/>
+        <g class="pendulum"><line x1="165" y1="238" x2="165" y2="368" stroke="#c9973f" stroke-width="5"/><circle cx="165" cy="384" r="25" fill="#d9a441" stroke="#8a5a20" stroke-width="4"/></g>
+        <rect x="126" y="238" width="10" height="150" fill="#8a5a20"/><rect x="194" y="238" width="10" height="150" fill="#8a5a20"/>
+        <rect x="104" y="436" width="122" height="30" fill="#54331a"/>
+      </g>
+      <!-- cuckoo clock -->
+      <g>
+        <path d="M872 66l52-42 52 42v86H872Z" fill="url(#wood)" stroke="#2e1c0d" stroke-width="4"/>
+        <path d="M860 70l64-54 64 54-12 12-52-42-52 42Z" fill="#7d2e35"/>
+        <rect x="906" y="72" width="36" height="34" rx="15" fill="#2c1a0d"/>
+        <g class="bird"><ellipse cx="924" cy="88" rx="13" ry="16" fill="#4a90a4"/><circle cx="924" cy="72" r="9" fill="#6db3c7"/><path d="M932 72l13 4-13 5Z" fill="#f6b352"/><circle cx="927" cy="70" r="2.4" fill="#17100c"/></g>
+        <circle cx="924" cy="128" r="21" fill="url(#face)" stroke="#8a5a20" stroke-width="4"/>
+        <path d="M924 128v-13M924 128l9 5" stroke="#3a2413" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="904" y1="152" x2="898" y2="196" stroke="#8a5a20" stroke-width="3"/><line x1="944" y1="152" x2="950" y2="196" stroke="#8a5a20" stroke-width="3"/>
+        <path d="M888 196h20l-4 22h-12Z" fill="#6e4525"/><path d="M940 196h20l-4 22h-12Z" fill="#6e4525"/>
+      </g>
+      <!-- door + bell -->
+      <g>
+        <rect x="1064" y="86" width="168" height="386" rx="8" fill="#4a5d50" stroke="#2e1c0d" stroke-width="5"/>
+        <rect x="1086" y="112" width="124" height="196" fill="url(#dusk)" stroke="#2e1c0d" stroke-width="5"/>
+        <path d="M1148 112v196M1086 210h124" stroke="#2e1c0d" stroke-width="5"/>
+        <rect x="1098" y="238" width="100" height="40" rx="5" fill="#f3e5c8" transform="rotate(-3 1148 258)"/>
+        <text x="1148" y="265" text-anchor="middle" font-size="21" fill="#7d2e35" font-style="italic" transform="rotate(-3 1148 258)">closed?</text>
+        <circle cx="1092" cy="348" r="9" fill="#d9a441"/>
+        <path d="M1052 70q22-26 44 0" fill="none" stroke="#8a5a20" stroke-width="5"/>
+        <path d="M1058 66a16 16 0 0 1 32 0l4 10h-40Z" fill="#e8b64c" stroke="#8a5a20" stroke-width="3"/>
+        <circle cx="1074" cy="80" r="5" fill="#8a5a20"/>
+      </g>
+      <!-- Elias the clockmaker -->
+      <g>
+        <ellipse cx="652" cy="508" rx="58" ry="10" fill="#000" opacity=".35"/>
+        <path d="M618 506l8-118h52l8 118h-26l-8-78-8 78Z" fill="#3c3a4a"/>
+        <path d="M606 392q-6-96 20-128 26-20 52 0 26 32 20 128Z" fill="#5d6e7d"/>
+        <path d="M622 392l8-112h44l8 112Z" fill="#8a6a45"/><path d="M630 280l22 26 22-26" fill="none" stroke="#5d4020" stroke-width="5"/>
+        <rect x="640" y="330" width="24" height="30" rx="4" fill="#75552f"/>
+        <path d="M612 286q-34 34-28 82" fill="none" stroke="#5d6e7d" stroke-width="21" stroke-linecap="round"/>
+        <path d="M692 286q36 26 44 62" fill="none" stroke="#5d6e7d" stroke-width="21" stroke-linecap="round"/>
+        <circle cx="584" cy="374" r="11" fill="#e8b98a"/><circle cx="738" cy="352" r="11" fill="#e8b98a"/>
+        <circle cx="652" cy="228" r="38" fill="#eebd8f"/>
+        <path d="M614 222q4-44 38-44t38 44q-10-24-38-24t-38 24Z" fill="#d8d3c8"/>
+        <path d="M622 252q30 44 60 0q-4 40-30 44t-30-44Z" fill="#e6e1d4"/>
+        <circle cx="637" cy="230" r="13" fill="none" stroke="#8a5a20" stroke-width="3"/><circle cx="667" cy="230" r="13" fill="none" stroke="#8a5a20" stroke-width="3"/><path d="M650 230h4" stroke="#8a5a20" stroke-width="3"/>
+        <circle cx="637" cy="230" r="2.8" fill="#2c1a0d"/><circle cx="667" cy="230" r="2.8" fill="#2c1a0d"/>
+        <path d="M640 254q12 7 24 0" fill="none" stroke="#9c6a45" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <!-- workbench -->
+      <g>
+        <ellipse class="lampglow" cx="612" cy="300" rx="190" ry="130" fill="url(#glow)" opacity=".45"/>
+        <rect x="500" y="356" width="384" height="24" rx="5" fill="url(#wood)" stroke="#2e1c0d" stroke-width="3"/>
+        <rect x="516" y="380" width="352" height="92" fill="url(#woodD)"/>
+        <rect x="530" y="394" width="150" height="62" rx="6" fill="#5d3a1e" stroke="#2e1c0d" stroke-width="3"/>
+        <circle cx="605" cy="425" r="7" fill="#d9a441"/>
+        <g class="drawerfront">
+          <rect x="696" y="394" width="156" height="62" rx="6" fill="#6e4525" stroke="#ffd98a" stroke-width="2.5"/>
+          <circle cx="774" cy="418" r="10" fill="none" stroke="#d9a441" stroke-width="4"/>
+          <rect x="766" y="436" width="16" height="13" rx="3" fill="#d9a441"/><circle cx="774" cy="442" r="3.4" fill="#3a2413"/>
+        </g>
+        <rect x="516" y="472" width="22" height="34" fill="#3c281a"/><rect x="846" y="472" width="22" height="34" fill="#3c281a"/>
+        <!-- bench clutter -->
+        <g stroke-linecap="round">
+          <circle cx="556" cy="338" r="19" fill="url(#face)" stroke="#8a5a20" stroke-width="5"/><path d="M556 338v-11M556 338l8 5" stroke="#3a2413" stroke-width="3.5"/>
+          <path d="M596 350l44-16M640 334l10 8" stroke="#b9c4cc" stroke-width="5"/>
+          <path d="M676 352l34-24" stroke="#8a5a20" stroke-width="7"/><circle cx="716" cy="324" r="10" fill="none" stroke="#b9c4cc" stroke-width="4"/>
+          <rect x="742" y="330" width="52" height="24" rx="3" fill="#e8d9b0" transform="rotate(-5 768 342)"/>
+          <path d="M750 340h36M750 347h28" stroke="#8a7a55" stroke-width="2.5"/>
+          <path d="M812 354v-44M812 310l26-18" stroke="#3a2413" stroke-width="6"/>
+          <path d="M826 288h34l-8 22h-20Z" fill="#2e6e5e"/><circle cx="843" cy="314" r="9" fill="#ffe9b0"/>
+        </g>
+      </g>
+      <!-- Mara, the last customer -->
+      <g>
+        <ellipse cx="972" cy="508" rx="52" ry="10" fill="#000" opacity=".35"/>
+        <path d="M940 506l10-150h44l10 150h-24l-8-104-8 104Z" fill="#4a2c44"/>
+        <path d="M928 368q-4-92 20-122 24-18 48 0 24 30 20 122Z" fill="#7d2e35"/>
+        <path d="M948 246l24 34 24-34v122h-48Z" fill="#93383f"/>
+        <path d="M934 270q-30 40-22 84" fill="none" stroke="#7d2e35" stroke-width="19" stroke-linecap="round"/>
+        <path d="M1010 270q28 34 20 72" fill="none" stroke="#7d2e35" stroke-width="19" stroke-linecap="round"/>
+        <circle cx="912" cy="360" r="10" fill="#c98a5e"/><circle cx="1030" cy="348" r="10" fill="#c98a5e"/>
+        <rect x="1004" y="350" width="44" height="34" rx="6" fill="#54331a"/><path d="M1012 350q14-18 28 0" fill="none" stroke="#54331a" stroke-width="5"/>
+        <circle cx="972" cy="208" r="34" fill="#d69a68"/>
+        <path d="M936 210q-4-52 36-54t36 54q-8-34-36-34t-36 34Z" fill="#2c1a12"/>
+        <path d="M930 168q42-26 84 0l-6 14q-36-18-72 0Z" fill="#3c281a"/><ellipse cx="972" cy="150" rx="30" ry="17" fill="#54331a"/>
+        <circle cx="960" cy="210" r="2.8" fill="#2c1a0d"/><circle cx="984" cy="210" r="2.8" fill="#2c1a0d"/>
+        <path d="M962 228q10 6 20 0" fill="none" stroke="#8a4a3a" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M952 244q20 14 40 0l-6 20h-28Z" fill="#d9a441"/>
+      </g>
+      <g fill="#ffe9b0" opacity=".5"><circle cx="340" cy="140" r="2.4"/><circle cx="700" cy="250" r="2"/><circle cx="820" cy="180" r="2.4"/><circle cx="560" cy="300" r="1.8"/><circle cx="980" cy="120" r="2"/></g>
+    </svg>
+    <div id="title"><h1>The Clockmaker's Last Customer</h1><p>one stopped clock · one small favour · before the light goes</p></div>
+    <button class="hotspot" data-act="grandfather" style="left:86px;top:44px;width:158px;height:432px" aria-label="Grandfather clock"><span class="tag">Grandfather · 1</span></button>
+    <button class="hotspot" data-act="cuckoo" style="left:862px;top:8px;width:124px;height:202px" aria-label="Cuckoo clock"><span class="tag">Cuckoo · 2</span></button>
+    <button class="hotspot" data-act="bench" style="left:496px;top:282px;width:210px;height:196px" aria-label="Workbench"><span class="tag">Workbench · 3</span></button>
+    <button class="hotspot" data-act="drawer" style="left:692px;top:386px;width:164px;height:84px" aria-label="Locked drawer"><span class="tag">Locked Drawer · 4</span></button>
+    <button class="hotspot" data-act="bell" style="left:1036px;top:34px;width:84px;height:66px" aria-label="Shop bell"><span class="tag">Shop Bell · 5</span></button>
+    <button class="hotspot" data-act="mara" style="left:900px;top:128px;width:148px;height:380px" aria-label="Talk to Mara"><span class="tag">Mara · 6</span></button>
+    <div id="ending"><div class="card"><h2>SEVEN O'CLOCK</h2><p>The old clock chimes again — and nobody has to hurry home.</p></div></div>
+  </div>
+  <div id="dialogue">
+    <div id="portrait">M</div>
+    <div id="dtext"><div id="speaker">Mara</div><div id="line"></div></div>
+    <div id="dhint">Click a glowing hotspot,<br>or press 1–6 · H for a hint</div>
+  </div>
+  <div id="inventory">
+    <div id="invlabel">INVENTORY</div>
+    <div id="slots" style="display:flex;gap:12px"></div>
+    <div id="objective"><b>OBJECTIVE</b><div id="objtext"></div></div>
+    <button class="btn" id="hint">Hint</button>
+    <button class="btn" id="restart">Restart</button>
+  </div>
+</div>
+<script>
+"use strict";
+// shelf clocks + clock ticks, drawn once
+(function(){
+  var g=document.getElementById('shelfclocks'),s='',i,x,y,r;
+  var spots=[[530,86,26],[600,80,31],[676,88,24],[748,82,29],[806,90,21],[536,164,22],[612,160,27],[690,166,20],[764,162,25]];
+  for(i=0;i<spots.length;i++){x=spots[i][0];y=spots[i][1];r=spots[i][2];
+    s+='<rect x="'+(x-r-5)+'" y="'+(y-r-5)+'" width="'+(2*r+10)+'" height="'+(2*r+14)+'" rx="7" fill="#54331a"/>';
+    s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#face)" stroke="#c9973f" stroke-width="4"/>';
+    s+='<path d="M'+x+' '+y+'v-'+(r-7)+'M'+x+' '+y+'l'+(r-9)+' '+(r/3)+'" stroke="#3a2413" stroke-width="3.5" stroke-linecap="round"/>';}
+  g.innerHTML=s;
+  var t='',a;
+  for(i=0;i<12;i++){a=i*Math.PI/6;
+    t+='<line x1="'+(165+44*Math.sin(a))+'" y1="'+(150-44*Math.cos(a))+'" x2="'+(165+51*Math.sin(a))+'" y2="'+(150-51*Math.cos(a))+'" stroke="#8a5a20" stroke-width="3.5"/>';}
+  document.getElementById('ticks').innerHTML=t;
+})();
+
+var ICONS={
+  watch:'<svg viewBox="0 0 48 48"><circle cx="24" cy="7" r="4" fill="none" stroke="#d9a441" stroke-width="3"/><path d="M24 11v5" stroke="#d9a441" stroke-width="3"/><circle cx="24" cy="30" r="15" fill="#fff6dc" stroke="#d9a441" stroke-width="4"/><path d="M24 30v-9M24 30l7 4" stroke="#3a2413" stroke-width="3" stroke-linecap="round"/></svg>',
+  key:'<svg viewBox="0 0 48 48"><circle cx="14" cy="24" r="9" fill="none" stroke="#e8b64c" stroke-width="5"/><path d="M22 24h20M36 24v8M42 24v6" stroke="#e8b64c" stroke-width="5" stroke-linecap="round"/></svg>',
+  gear:'<svg viewBox="0 0 48 48"><g fill="#c9973f"><circle cx="24" cy="24" r="13"/><path d="M21 4h6v9h-6zM21 35h6v9h-6zM4 21h9v6H4zM35 21h9v6h-9zM9 9l5-3 5 8-5 3zM34 39l-5 3-5-8 5-3zM39 9l3 5-8 5-3-5zM9 39l-3-5 8-5 3 5z"/></g><circle cx="24" cy="24" r="6" fill="#2c1a0a"/></svg>',
+  ticket:'<svg viewBox="0 0 48 48"><rect x="5" y="14" width="38" height="20" rx="3" fill="#e8d9b0" transform="rotate(-6 24 24)"/><path d="M12 22h24M12 28h16" stroke="#8a7a55" stroke-width="3"/></svg>'
+};
+var NAMES={watch:"Pocket Watch",key:"Brass Key",gear:"Brass Gear",ticket:"Repair Ticket"};
+
+var state;
+function fresh(){return{items:['watch','ticket'],selected:null,key:false,drawer:false,gear:false,fixed:false,talks:0,bench:0};}
+function say(who,line){document.getElementById('speaker').textContent=who;
+  document.getElementById('line').textContent=line;
+  document.getElementById('portrait').textContent=who.charAt(0);}
+function objective(){
+  var o=document.getElementById('objtext');
+  if(state.fixed)o.textContent="Done — the shop keeps time again. Ring the bell, or restart.";
+  else if(state.gear)o.textContent="Fit the brass gear into the grandfather clock.";
+  else if(state.key)o.textContent="Unlock the workbench drawer with the brass key.";
+  else o.textContent="Mara's grandfather clock has stopped. Find a way to mend it.";
+}
+function render(){
+  var box=document.getElementById('slots');box.innerHTML='';
+  for(var i=0;i<4;i++){
+    var item=state.items[i],b=document.createElement('button');
+    b.className='slot'+(item?'':' empty')+(state.selected===item&&item?' selected':'');
+    b.innerHTML=item?ICONS[item]+'<span>'+NAMES[item]+'</span>':'<span>·</span>';
+    if(item){(function(it){b.onclick=function(){state.selected=state.selected===it?null:it;
+      say('Elias',it==='watch'?"Her father's pocket watch. It still ticks — unlike the big one.":
+        it==='key'?"The drawer key. The cuckoo was guarding it, as usual.":
+        it==='gear'?"One brass gear, exactly the size of the silence in that clock.":
+        "Repair ticket No. 7: 'Grandfather clock — stopped at supper.'");
+      render();};})(item);}
+    box.appendChild(b);
+  }
+  document.getElementById('art').classList.toggle('fixed',state.fixed);
+  document.getElementById('art').classList.toggle('draweropen',state.drawer);
+  document.getElementById('ending').classList.toggle('show',state.fixed);
+  objective();
+}
+function act(name){
+  var art=document.getElementById('art');
+  if(name==='grandfather'){
+    if(state.fixed)say('Elias',"Seven o'clock, and ticking like a youngster. Listen to her go.");
+    else if(state.gear){state.fixed=true;state.items=state.items.filter(function(i){return i!=='gear';});state.selected=null;
+      say('Mara',"It's ticking! Oh — it's ticking. Thank you, Elias. Thank you.");}
+    else say('Elias',"Stopped at two minutes to seven. One gear short, I'd say — and my spare gears are locked away.");
+  }else if(name==='cuckoo'){
+    art.classList.add('birdout');
+    setTimeout(function(){art.classList.remove('birdout');},1600);
+    if(!state.key){state.key=true;state.items.push('key');
+      say('Elias',"There you are. The cuckoo keeps the drawer key on her perch. Brass key — got it.");}
+    else say('Elias',"Cuckoo. Yes, yes, we're all very impressed. Back to sleep.");
+  }else if(name==='bench'){
+    state.bench++;
+    if(state.bench===1)say('Elias',"Screwdrivers, tweezers, three springs and a note in my own hand: 'spare gears — drawer.'");
+    else if(!state.key)say('Elias',"Everything I need is in that drawer. Everything except the key, which the cuckoo has adopted.");
+    else say('Elias',"A tidy bench is a lying bench. But it will do for one small gear.");
+  }else if(name==='drawer'){
+    if(state.drawer)say('Elias',"Empty now, apart from dust and one very smug paperclip.");
+    else if(state.key||state.selected==='key'){state.drawer=true;state.gear=true;state.items.push('gear');state.selected=null;
+      say('Elias',"Click. One brass gear, wrapped in forty years of tissue paper. Perfect.");}
+    else say('Elias',"Locked. The key lives somewhere with feathers, if memory serves.");
+  }else if(name==='bell'){
+    if(state.fixed)say('Mara',"Ring it again. The whole street should hear that clock.");
+    else say('Elias',"Ding. Still open, whatever the sign says. One last customer, one last repair.");
+  }else if(name==='mara'){
+    var lines=[
+      "It stopped at supper, Elias. Father wound it every Sunday of his life.",
+      "He said a house without a ticking clock forgets what time dinner is.",
+      "Take your time. The light's going, but I'm in no hurry to be anywhere else.",
+      "You fixed his watch in '98. He never let anyone else touch a clock after that."];
+    say('Mara',lines[state.talks%lines.length]);state.talks++;
+  }
+  render();
+}
+var order=['grandfather','cuckoo','bench','drawer','bell','mara'];
+document.querySelectorAll('.hotspot').forEach(function(b){
+  b.addEventListener('click',function(){act(b.dataset.act);});});
+function hint(){
+  if(state.fixed)say('Elias',"All done. Ring the bell, or press Restart to mend it again.");
+  else if(state.gear)say('Elias',"Hint: click the grandfather clock to fit the gear.");
+  else if(state.key)say('Elias',"Hint: click the locked drawer — the brass key opens it.");
+  else say('Elias',"Hint: someone small and wooden is sitting on the drawer key. Try the cuckoo clock.");
+}
+document.getElementById('hint').onclick=hint;
+document.getElementById('restart').onclick=function(){state=fresh();say('Mara',"Elias? The grandfather clock has stopped. Can you mend it before dark?");render();};
+document.addEventListener('keydown',function(e){
+  if(e.key>='1'&&e.key<='6')act(order[Number(e.key)-1]);
+  else if(e.key==='h'||e.key==='H')hint();
+  else if(e.key==='r'||e.key==='R')document.getElementById('restart').click();
+});
+// Screenshot / deep-link states: #cover #dialogue #progress #ending
+state=fresh();
+var h=location.hash;
+if(h==='#cover'){state.key=true;state.items=['watch','key'];
+  say('Mara',"Elias? The grandfather clock has stopped. Can you mend it before dark?");}
+else if(h==='#dialogue'){state.key=true;state.items=['watch','key'];state.talks=1;
+  say('Mara',"He said a house without a ticking clock forgets what time dinner is.");}
+else if(h==='#progress'){state.key=true;state.drawer=true;state.gear=true;state.items=['watch','key','gear'];
+  say('Elias',"Click. One brass gear, wrapped in forty years of tissue paper. Perfect.");}
+else if(h==='#ending'){state.key=true;state.drawer=true;state.fixed=true;state.items=['watch','key'];
+  say('Mara',"It's ticking! Oh — it's ticking. Thank you, Elias. Thank you.");}
+else say('Mara',"Elias? The grandfather clock has stopped. Can you mend it before dark?");
+render();
+</script>
+</body>
+</html>
